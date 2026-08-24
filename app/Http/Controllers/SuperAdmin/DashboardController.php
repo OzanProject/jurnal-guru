@@ -11,15 +11,15 @@ class DashboardController extends Controller
     public function index()
     {
         // 1. Data Statistik Cepat
-        $totalGuru = User::where('role', 'guru')->count();
+        $totalGuru = User::where('role', \App\Enums\UserRole::GURU)->count();
         $totalKelas = Classroom::count();
         $totalMapel = Subject::count();
 
         // 2. Data Grafik: Distribusi User Berdasarkan Peran
         $userDistribution = [
-            'admin' => User::where('role', 'superadmin')->count(),
-            'kepsek' => User::where('role', 'kepsek')->count(),
-            'guru' => User::where('role', 'guru')->count(),
+            'admin' => User::where('role', \App\Enums\UserRole::SUPER_ADMIN)->count(),
+            'kepsek' => User::where('role', \App\Enums\UserRole::KEPSEK)->count(),
+            'guru' => User::where('role', \App\Enums\UserRole::GURU)->count(),
         ];
 
         // 3. Data Grafik: Tren Kehadiran Siswa (14 Hari Terakhir)

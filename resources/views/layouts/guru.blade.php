@@ -19,6 +19,8 @@
   @if(isset($appSettings['logo']) && $appSettings['logo'])
     <link rel="icon" type="image/x-icon" href="{{ asset($appSettings['logo']) }}">
   @endif
+
+  @stack('styles')
   <style>
     body {
       font-family: 'Inter', sans-serif;
@@ -49,6 +51,11 @@
             <a href="{{ route('guru.dashboard') }}"
               class="flex items-center py-2 border-b-2 transition-all duration-200 {{ request()->routeIs('guru.dashboard') ? 'border-white text-white font-semibold' : 'border-transparent text-blue-200 hover:text-white hover:border-blue-300' }}">
               <i class="fa-solid fa-house text-sm mr-2"></i> Hari Ini
+            </a>
+
+            <a href="{{ route('guru.schedules.index') }}"
+              class="flex items-center py-2 border-b-2 transition-all duration-200 {{ request()->routeIs('guru.schedules.*') ? 'border-white text-white font-semibold' : 'border-transparent text-blue-200 hover:text-white hover:border-blue-300' }}">
+              <i class="fa-regular fa-calendar-check text-sm mr-2"></i> Jadwal Saya
             </a>
 
             <a href="{{ route('guru.journal.index') }}"
@@ -104,9 +111,14 @@
 
   <div
     class="md:hidden fixed bottom-0 w-full bg-white shadow-[0_-2px_10px_rgba(0,0,0,0.1)] z-10 flex justify-around py-3 text-sm text-gray-500">
-    <a href="{{ route('guru.dashboard') }}" class="flex flex-col items-center text-blue-600 font-medium">
+    <a href="{{ route('guru.dashboard') }}" class="flex flex-col items-center hover:text-blue-600 transition {{ request()->routeIs('guru.dashboard') ? 'text-blue-600 font-medium' : '' }}">
       <i class="fa-solid fa-house mb-1 text-lg"></i>
       <span>Hari Ini</span>
+    </a>
+    <a href="{{ route('guru.schedules.index') }}"
+      class="flex flex-col items-center hover:text-blue-600 transition {{ request()->routeIs('guru.schedules.*') ? 'text-blue-600 font-medium' : '' }}">
+      <i class="fa-regular fa-calendar-check mb-1 text-lg"></i>
+      <span>Jadwal</span>
     </a>
     <a href="{{ route('guru.journal.index') }}"
       class="flex flex-col items-center hover:text-blue-600 transition {{ request()->routeIs('guru.journal.index') ? 'text-blue-600 font-medium' : '' }}">
@@ -124,6 +136,7 @@
     </a>
   </div>
 
+  @stack('scripts')
 </body>
 
 </html>

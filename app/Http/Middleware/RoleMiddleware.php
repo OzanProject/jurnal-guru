@@ -13,7 +13,7 @@ class RoleMiddleware
     {
         // 1. Pastikan user sudah login
         // 2. Pastikan role user sama dengan role yang diizinkan di rute
-        if (Auth::check() && Auth::user()->role === $role) {
+        if (Auth::check() && Auth::user()->role->value === $role) {
             return $next($request); // Silakan masuk
         }
 

@@ -10,12 +10,23 @@ use Illuminate\Support\Facades\Hash;
 class UserController extends Controller
 {
     // 1. Menampilkan Daftar Guru (Read)
-    public function index()
+    public function index(Request $request)
     {
-        // Ambil data user yang jabatannya 'guru', urutkan berdasarkan nama
-        $gurus = User::where('role', 'guru')->orderBy('name', 'asc')->paginate(10);
+        $per_page = $request->get('per_page', 10);
+        $search = $request->get('search');
 
-        return view('superadmin.users.index', compact('gurus'));
+        $gurus = User::where('role', \App\Enums\UserRole::GURU)
+            ->when($search, function($query) use ($search) {
+                return $query->where(function($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                      ->orWhere('email', 'like', "%{$search}%");
+                });
+            })
+            ->orderBy('name', 'asc')
+            ->paginate($per_page)
+            ->withQueryString();
+
+        return view('superadmin.users.index', compact('gurus', 'per_page', 'search'));
     }
 
     // 2. Menampilkan Form Tambah Guru Baru (Create)
@@ -39,11 +50,11 @@ class UserController extends Controller
         ]);
 
         // Simpan ke database
-        User::create([
+        User::forceCreate([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
-            'role' => 'guru', // Otomatis diset sebagai guru
+            'role' => \App\Enums\UserRole::GURU, // Otomatis diset sebagai guru
         ]);
 
         // Kembalikan ke halaman daftar guru dengan pesan sukses
@@ -109,5 +120,18 @@ class UserController extends Controller
         $statusLabel = $guru->is_active ? 'diaktifkan' : 'dinonaktifkan';
 
         return redirect()->route('admin.users.index')->with('success', "Akun guru {$guru->name} berhasil {$statusLabel}!");
+    }
+
+    // 8. Hapus Massal (Bulk Delete)
+    public function bulkDestroy(Request $request)
+    {
+        $request->validate([
+            'ids' => 'required|array',
+            'ids.*' => 'exists:users,id'
+        ]);
+
+        User::whereIn('id', $request->ids)->delete();
+
+        return back()->with('success', count($request->ids) . ' data guru berhasil dihapus secara massal.');
     }
 }

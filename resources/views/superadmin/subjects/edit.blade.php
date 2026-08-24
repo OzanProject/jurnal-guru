@@ -1,5 +1,7 @@
 @extends('layouts.admin')
 
+@section('title', 'Edit Mata Pelajaran')
+
 @section('content')
     <div class="mb-6 flex items-center">
         <a href="{{ route('admin.subjects.index') }}" class="text-slate-500 hover:text-emerald-600 transition mr-4">

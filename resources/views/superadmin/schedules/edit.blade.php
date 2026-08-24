@@ -1,5 +1,7 @@
 @extends('layouts.admin')
 
+@section('title', 'Edit Jadwal Mengajar')
+
 @section('content')
     <div class="mb-6 flex items-center">
         <a href="{{ route('admin.schedules.index') }}" class="text-slate-500 hover:text-emerald-600 transition mr-4">
@@ -83,3 +85,24 @@
         </form>
     </div>
 @endsection
+
+@push('styles')
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<style>
+  .flatpickr-input[readonly] {
+      background-color: white !important;
+  }
+</style>
+@endpush
+
+@push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+    flatpickr("input[type=time]", {
+        enableTime: true,
+        noCalendar: true,
+        dateFormat: "H:i",
+        time_24hr: true
+    });
+</script>
+@endpush

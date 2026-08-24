@@ -20,6 +20,8 @@
         <link rel="icon" type="image/x-icon" href="{{ asset($appSettings['logo']) }}">
     @endif
 
+    @stack('styles')
+
     <style>
         body {
             font-family: 'Inter', sans-serif;
@@ -123,6 +125,21 @@
                     <i class="fa-solid fa-calendar-check w-6"></i>
                     <span class="text-sm font-medium">Tahun Ajaran</span>
                 </a>
+                <a href="{{ route('admin.reports.index') }}"
+                    class="flex items-center text-slate-300 hover:text-white hover:bg-slate-700 px-4 py-3 rounded-xl transition {{ request()->routeIs('admin.reports.*') ? 'bg-slate-700 text-white border-l-4 border-emerald-500' : '' }}">
+                    <i class="fa-solid fa-file-contract w-6"></i>
+                    <span class="text-sm font-medium">Rekap Data Jurnal</span>
+                </a>
+                <a href="{{ route('admin.announcements.index') }}"
+                    class="flex items-center text-slate-300 hover:text-white hover:bg-slate-700 px-4 py-3 rounded-xl transition {{ request()->routeIs('admin.announcements.*') ? 'bg-slate-700 text-white border-l-4 border-emerald-500' : '' }}">
+                    <i class="fa-solid fa-bullhorn w-6"></i>
+                    <span class="text-sm font-medium">Pengumuman</span>
+                </a>
+                <a href="{{ route('admin.activity-logs.index') }}"
+                    class="flex items-center text-slate-300 hover:text-white hover:bg-slate-700 px-4 py-3 rounded-xl transition {{ request()->routeIs('admin.activity-logs.*') ? 'bg-slate-700 text-white border-l-4 border-emerald-500' : '' }}">
+                    <i class="fa-solid fa-clock-rotate-left w-6"></i>
+                    <span class="text-sm font-medium">Log Aktivitas</span>
+                </a>
                 <a href="{{ route('admin.settings.index') }}"
                     class="flex items-center text-slate-300 hover:text-white hover:bg-slate-700 px-4 py-3 rounded-xl transition {{ request()->routeIs('admin.settings.*') ? 'bg-slate-700 text-white border-l-4 border-emerald-500' : '' }}">
                     <i class="fa-solid fa-gears w-6"></i>
@@ -156,7 +173,7 @@
         </a>
     </aside>
 
-    <main class="flex-1 md:ml-64 min-h-screen flex flex-col">
+    <main class="flex-1 min-w-0 md:ml-64 min-h-screen flex flex-col">
 
         <header
             class="bg-white h-16 flex items-center justify-between px-4 md:px-8 shadow-sm border-b sticky top-0 z-10">
@@ -291,6 +308,7 @@
         });
     </script>
 
+    @stack('scripts')
 </body>
 
 </html>

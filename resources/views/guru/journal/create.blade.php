@@ -4,11 +4,16 @@
 
 @section('content')
 <div class="max-w-6xl mx-auto">
-    <div class="flex items-center mb-8">
-        <a href="{{ route('guru.dashboard') }}" class="text-gray-500 hover:text-indigo-600 transition mr-4">
-            <i class="fa-solid fa-arrow-left text-xl"></i>
-        </a>
-        <h1 class="text-2xl font-bold text-gray-800">Isi Jurnal Mengajar</h1>
+    <div class="flex items-center mb-8 justify-between">
+        <div class="flex items-center">
+            <a href="{{ route('guru.dashboard') }}" class="text-gray-500 hover:text-indigo-600 transition mr-4">
+                <i class="fa-solid fa-arrow-left text-xl"></i>
+            </a>
+            <h1 class="text-2xl font-bold text-gray-800">Isi Jurnal Mengajar</h1>
+        </div>
+        <button type="button" onclick="salinJurnalTerakhir({{ $jadwal->subject_id }})" id="btn-salin" class="bg-indigo-50 text-indigo-700 hover:bg-indigo-600 hover:text-white border border-indigo-200 px-4 py-2 rounded-xl text-xs font-bold transition flex items-center shadow-sm">
+            <i class="fa-solid fa-clone mr-2"></i> Salin Jurnal Terakhir
+        </button>
     </div>
 
     <!-- Header Informasi Jadwal -->
@@ -55,8 +60,24 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                         <div class="md:col-span-2">
                             <label class="block text-xs font-bold text-gray-500 uppercase mb-3">Materi Pokok / CP <span class="text-rose-500">*</span></label>
-                            <textarea name="main_material" required rows="3" class="w-full px-5 py-4 rounded-2xl border border-gray-200 focus:ring-4 focus:ring-indigo-50 focus:border-indigo-500 outline-none transition resize-none shadow-sm" placeholder="Contoh: Menjelaskan sistem persamaan linear dua variabel...">{{ old('main_material') }}</textarea>
+                            <textarea name="main_material" required rows="2" class="w-full px-5 py-4 rounded-2xl border border-gray-200 focus:ring-4 focus:ring-indigo-50 focus:border-indigo-500 outline-none transition resize-none shadow-sm" placeholder="Contoh: Menjelaskan sistem persamaan linear dua variabel...">{{ old('main_material') }}</textarea>
                             @error('main_material') <p class="text-rose-500 text-[10px] mt-2 font-bold">{{ $message }}</p> @enderror
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-bold text-gray-500 uppercase mb-3">Tujuan Pembelajaran</label>
+                            <textarea name="learning_objectives" rows="2" class="w-full px-5 py-4 rounded-2xl border border-gray-200 focus:ring-4 focus:ring-indigo-50 focus:border-indigo-500 outline-none transition resize-none shadow-sm" placeholder="Siswa dapat menyelesaikan SPLDV dengan metode substitusi...">{{ old('learning_objectives') }}</textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 uppercase mb-3">Metode Pembelajaran</label>
+                            <input type="text" name="teaching_methods" value="{{ old('teaching_methods') }}" class="w-full px-5 py-4 rounded-2xl border border-gray-200 focus:ring-4 focus:ring-indigo-50 focus:border-indigo-500 outline-none transition shadow-sm" placeholder="Contoh: Diskusi, Tanya Jawab, Ceramah">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 uppercase mb-3">Model Pembelajaran</label>
+                            <input type="text" name="teaching_models" value="{{ old('teaching_models') }}" class="w-full px-5 py-4 rounded-2xl border border-gray-200 focus:ring-4 focus:ring-indigo-50 focus:border-indigo-500 outline-none transition shadow-sm" placeholder="Contoh: Problem Based Learning (PBL)">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-bold text-gray-500 uppercase mb-3">Pendekatan Deep Learning</label>
+                            <input type="text" name="deep_learning_approach" value="{{ old('deep_learning_approach') }}" class="w-full px-5 py-4 rounded-2xl border border-gray-200 focus:ring-4 focus:ring-indigo-50 focus:border-indigo-500 outline-none transition shadow-sm" placeholder="Contoh: Mindful, Meaningful, Joyful Learning">
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-gray-500 uppercase mb-3">Tema</label>
@@ -69,6 +90,10 @@
                         <div class="md:col-span-2">
                             <label class="block text-xs font-bold text-gray-500 uppercase mb-3">Kegiatan Pembelajaran</label>
                             <textarea name="learning_activity" rows="3" class="w-full px-5 py-4 rounded-2xl border border-gray-200 focus:ring-4 focus:ring-indigo-50 focus:border-indigo-500 outline-none transition resize-none shadow-sm" placeholder="Ceritakan singkat proses KBM...">{{ old('learning_activity') }}</textarea>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-bold text-gray-500 uppercase mb-3">Refleksi Pembelajaran</label>
+                            <textarea name="learning_reflection" rows="2" class="w-full px-5 py-4 rounded-2xl border border-gray-200 focus:ring-4 focus:ring-indigo-50 focus:border-indigo-500 outline-none transition resize-none shadow-sm" placeholder="Apa yang berjalan baik? Apa yang perlu diperbaiki?">{{ old('learning_reflection') }}</textarea>
                         </div>
                     </div>
                 </div>
@@ -250,5 +275,43 @@
             locationBadge.classList.replace('text-amber-600', 'text-rose-600');
         }
     });
+
+    // Auto-Fill Salin Jurnal Terakhir
+    function salinJurnalTerakhir(subjectId) {
+        const btn = document.getElementById('btn-salin');
+        const originalHtml = btn.innerHTML;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> Menyalin...';
+        btn.disabled = true;
+
+        fetch(`/guru/journal/last-data/${subjectId}`)
+            .then(response => response.json())
+            .then(res => {
+                if(res.success) {
+                    const data = res.data;
+                    document.querySelector('textarea[name="main_material"]').value = data.main_material || '';
+                    document.querySelector('textarea[name="learning_objectives"]').value = data.learning_objectives || '';
+                    document.querySelector('input[name="teaching_methods"]').value = data.teaching_methods || '';
+                    document.querySelector('input[name="teaching_models"]').value = data.teaching_models || '';
+                    document.querySelector('input[name="deep_learning_approach"]').value = data.deep_learning_approach || '';
+                    document.querySelector('input[name="theme"]').value = data.theme || '';
+                    document.querySelector('input[name="meeting_number"]').value = (data.meeting_number ? parseInt(data.meeting_number) + 1 : 1);
+                    document.querySelector('textarea[name="learning_activity"]').value = data.learning_activity || '';
+                    document.querySelector('textarea[name="learning_reflection"]').value = data.learning_reflection || '';
+                    document.querySelector('textarea[name="notes"]').value = data.notes || '';
+                    
+                    alert('Data jurnal sebelumnya berhasil disalin! Silakan sesuaikan yang diperlukan.');
+                } else {
+                    alert(res.message || 'Belum ada data jurnal sebelumnya untuk mata pelajaran ini.');
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert('Terjadi kesalahan saat mengambil data.');
+            })
+            .finally(() => {
+                btn.innerHTML = originalHtml;
+                btn.disabled = false;
+            });
+    }
 </script>
 @endsection

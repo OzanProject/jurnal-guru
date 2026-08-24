@@ -11,7 +11,7 @@ class UserController extends Controller
     public function index()
     {
         // Menampilkan daftar guru untuk pemantauan oleh Kepala Sekolah
-        $gurus = User::where('role', 'guru')
+        $gurus = User::where('role', \App\Enums\UserRole::GURU)
             ->orderBy('name', 'asc')
             ->paginate(10);
 

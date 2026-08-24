@@ -35,6 +35,8 @@ class VerificationController extends Controller
             'feedback' => null // Hapus feedback jika sebelumnya pernah ditolak
         ]);
 
+        \App\Models\ActivityLog::record('VERIFY_JOURNAL', 'Menyetujui jurnal guru: ' . ($jurnal->schedule->user->name ?? 'Unknown'));
+
         return back()->with('success', 'Jurnal dari ' . $jurnal->schedule->user->name . ' berhasil diverifikasi.');
     }
 
@@ -52,6 +54,8 @@ class VerificationController extends Controller
             'feedback' => $request->feedback,
             'verified_at' => null
         ]);
+
+        \App\Models\ActivityLog::record('REJECT_JOURNAL', 'Menolak jurnal guru: ' . ($jurnal->schedule->user->name ?? 'Unknown'));
 
         return back()->with('warning', 'Jurnal ditolak. Guru akan menerima feedback untuk memperbaikinya.');
     }

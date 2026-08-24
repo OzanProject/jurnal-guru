@@ -46,6 +46,10 @@
               class="flex items-center py-2 border-b-2 transition-all duration-200 {{ request()->routeIs('kepsek.dashboard') ? 'border-white text-white font-semibold' : 'border-transparent text-indigo-200 hover:text-white hover:border-indigo-300' }}">
               <i class="fa-solid fa-chart-line text-sm mr-2"></i> Monitoring
             </a>
+            <a href="{{ route('kepsek.performance.index') }}"
+              class="flex items-center py-2 border-b-2 transition-all duration-200 {{ request()->routeIs('kepsek.performance.*') ? 'border-white text-white font-semibold' : 'border-transparent text-indigo-200 hover:text-white hover:border-indigo-300' }}">
+              <i class="fa-solid fa-chart-simple text-sm mr-2"></i> Analitik Kinerja
+            </a>
             <a href="{{ route('kepsek.verification.index') }}"
               class="flex items-center py-2 border-b-2 transition-all duration-200 {{ request()->routeIs('kepsek.verification.*') ? 'border-white text-white font-semibold' : 'border-transparent text-indigo-200 hover:text-white hover:border-indigo-300' }}">
               <i class="fa-solid fa-file-circle-check text-sm mr-2"></i> Verifikasi Jurnal
@@ -106,6 +110,10 @@
     <a href="{{ route('kepsek.dashboard') }}" class="flex flex-col items-center hover:text-indigo-700 transition {{ request()->routeIs('kepsek.dashboard') ? 'text-indigo-700 font-medium' : '' }}">
       <i class="fa-solid fa-chart-line mb-1 text-lg"></i>
       <span>Monitoring</span>
+    </a>
+    <a href="{{ route('kepsek.performance.index') }}" class="flex flex-col items-center hover:text-indigo-700 transition {{ request()->routeIs('kepsek.performance.*') ? 'text-indigo-700 font-medium' : '' }}">
+      <i class="fa-solid fa-chart-simple mb-1 text-lg"></i>
+      <span>Kinerja</span>
     </a>
     <a href="{{ route('kepsek.verification.index') }}" class="flex flex-col items-center hover:text-indigo-700 transition {{ request()->routeIs('kepsek.verification.*') ? 'text-indigo-700 font-medium' : '' }}">
       <i class="fa-solid fa-file-circle-check mb-1 text-lg"></i>

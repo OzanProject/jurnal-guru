@@ -32,15 +32,25 @@ class StudentController extends Controller
     {
         $classrooms = Classroom::orderBy('name', 'asc')->get();
         $classroom_id = $request->get('classroom_id');
+        $per_page = $request->get('per_page', 10);
+        $search = $request->get('search');
 
         $students = Student::with('classroom')
             ->when($classroom_id, function($query) use ($classroom_id) {
                 return $query->where('classroom_id', $classroom_id);
             })
+            ->when($search, function($query) use ($search) {
+                return $query->where(function($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                      ->orWhere('nis', 'like', "%{$search}%")
+                      ->orWhere('nisn', 'like', "%{$search}%");
+                });
+            })
             ->orderBy('name', 'asc')
-            ->paginate(20);
+            ->paginate($per_page)
+            ->withQueryString();
 
-        return view('superadmin.students.index', compact('students', 'classrooms', 'classroom_id'));
+        return view('superadmin.students.index', compact('students', 'classrooms', 'classroom_id', 'per_page', 'search'));
     }
 
     // 2. Simpan Murid Manual
@@ -84,6 +94,19 @@ class StudentController extends Controller
         $student->delete();
 
         return back()->with('success', 'Data murid berhasil dihapus.');
+    }
+
+    // 4.5. Hapus Massal
+    public function bulkDestroy(Request $request)
+    {
+        $request->validate([
+            'ids' => 'required|array',
+            'ids.*' => 'exists:students,id'
+        ]);
+
+        Student::whereIn('id', $request->ids)->delete();
+
+        return back()->with('success', count($request->ids) . ' data murid berhasil dihapus secara massal.');
     }
 
     // 5. Import dari Excel

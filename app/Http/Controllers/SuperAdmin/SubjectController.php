@@ -8,10 +8,20 @@ use App\Models\Subject;
 
 class SubjectController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $subjects = Subject::with('level')->orderBy('name', 'asc')->paginate(10);
-        return view('superadmin.subjects.index', compact('subjects'));
+        $per_page = $request->get('per_page', 10);
+        $search = $request->get('search');
+
+        $subjects = Subject::with('level')
+            ->when($search, function($query) use ($search) {
+                return $query->where('name', 'like', "%{$search}%");
+            })
+            ->orderBy('name', 'asc')
+            ->paginate($per_page)
+            ->withQueryString();
+
+        return view('superadmin.subjects.index', compact('subjects', 'per_page', 'search'));
     }
 
     public function create()
@@ -62,5 +72,17 @@ class SubjectController extends Controller
         $subject->delete();
 
         return redirect()->route('admin.subjects.index')->with('success', 'Mata pelajaran berhasil dihapus!');
+    }
+
+    public function bulkDestroy(Request $request)
+    {
+        $request->validate([
+            'ids' => 'required|array',
+            'ids.*' => 'exists:subjects,id'
+        ]);
+
+        Subject::whereIn('id', $request->ids)->delete();
+
+        return back()->with('success', count($request->ids) . ' mata pelajaran berhasil dihapus secara massal.');
     }
 }

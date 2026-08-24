@@ -13,9 +13,9 @@ class AuthController extends Controller
         // Jika user sudah login, jangan izinkan buka halaman login lagi
         if (Auth::check()) {
             // Arahkan ke dashboard masing-masing sesuai role
-            if (Auth::user()->role === 'superadmin') {
+            if (Auth::user()->role === \App\Enums\UserRole::SUPER_ADMIN) {
                 return redirect()->intended('admin/dashboard');
-            } elseif (Auth::user()->role === 'kepsek') {
+            } elseif (Auth::user()->role === \App\Enums\UserRole::KEPSEK) {
                 return redirect()->intended('kepsek/dashboard');
             }
 
@@ -37,8 +37,13 @@ class AuthController extends Controller
 
         // Auth::attempt akan mengecek ke database apakah email & password cocok
         if (Auth::attempt($credentials)) {
+            $request->session()->regenerate();
+            $user = Auth::user();
+
+            \App\Models\ActivityLog::record('LOGIN', 'User berhasil login ke sistem', $user->id);
+
             // Cek apakah akun sudah aktif/diverifikasi oleh admin
-            if (!Auth::user()->is_active) {
+            if (!$user->is_active) {
                 Auth::logout();
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
@@ -51,9 +56,9 @@ class AuthController extends Controller
             $request->session()->regenerate();
 
             // Cek role user, lempar ke dashboard masing-masing
-            if (Auth::user()->role === 'superadmin') {
+            if (Auth::user()->role === \App\Enums\UserRole::SUPER_ADMIN) {
                 return redirect()->intended('admin/dashboard');
-            } elseif (Auth::user()->role === 'kepsek') {
+            } elseif (Auth::user()->role === \App\Enums\UserRole::KEPSEK) {
                 return redirect()->intended('kepsek/dashboard');
             }
 

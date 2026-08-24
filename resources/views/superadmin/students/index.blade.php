@@ -42,23 +42,65 @@
         <div class="lg:col-span-1">
             <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 h-full">
                 <form action="{{ route('admin.students.index') }}" method="GET" class="space-y-4">
-                    <label class="block text-xs font-black text-gray-400 uppercase tracking-widest">Filter Kelas</label>
+                    
+                    <label class="block text-xs font-black text-gray-400 uppercase tracking-widest">Tampilkan Data</label>
+                    <select name="per_page" onchange="this.form.submit()" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-500 outline-none transition appearance-none bg-no-repeat bg-[right_1rem_center]" style="background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%236b7280%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C/polyline%3E%3C/svg%3E')">
+                        <option value="10" {{ $per_page == 10 ? 'selected' : '' }}>10 Baris</option>
+                        <option value="20" {{ $per_page == 20 ? 'selected' : '' }}>20 Baris</option>
+                        <option value="50" {{ $per_page == 50 ? 'selected' : '' }}>50 Baris</option>
+                        <option value="100" {{ $per_page == 100 ? 'selected' : '' }}>100 Baris</option>
+                    </select>
+
+                    <label class="block text-xs font-black text-gray-400 uppercase tracking-widest mt-4">Filter Kelas</label>
                     <select name="classroom_id" onchange="this.form.submit()" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-500 outline-none transition appearance-none bg-no-repeat bg-[right_1rem_center]" style="background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%236b7280%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C/polyline%3E%3C/svg%3E')">
                         <option value="">Semua Kelas</option>
                         @foreach($classrooms as $class)
                             <option value="{{ $class->id }}" {{ $classroom_id == $class->id ? 'selected' : '' }}>{{ $class->name }}</option>
                         @endforeach
                     </select>
-                    <a href="{{ route('admin.students.index') }}" class="block text-center text-xs text-indigo-600 font-bold hover:underline">Reset Filter</a>
+
+                    <label class="block text-xs font-black text-gray-400 uppercase tracking-widest mt-4">Pencarian</label>
+                    <input type="text" name="search" value="{{ $search ?? '' }}" placeholder="Cari Nama/NIS..." class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-500 outline-none transition">
+                    
+                    <button type="submit" class="w-full bg-indigo-50 text-indigo-600 font-bold py-3 rounded-xl mt-4 hover:bg-indigo-100 transition shadow-sm">
+                        <i class="fa-solid fa-magnifying-glass mr-2"></i> Terapkan Filter
+                    </button>
+                    <a href="{{ route('admin.students.index') }}" class="block text-center text-xs text-indigo-600 font-bold hover:underline mt-4">Reset Filter</a>
                 </form>
             </div>
         </div>
-        <div class="lg:col-span-3">
+        <div class="lg:col-span-3" x-data="studentTable()">
+            <!-- Alert & Aksi Hapus Massal -->
+            <div x-cloak x-show="selectedIds.length > 0" x-transition class="bg-rose-50 border border-rose-200 rounded-3xl p-5 mb-6 flex flex-col sm:flex-row items-center justify-between shadow-sm gap-4">
+                <div class="flex items-center text-rose-700">
+                    <div class="h-10 w-10 rounded-full bg-rose-200 flex items-center justify-center mr-4 flex-shrink-0">
+                        <i class="fa-solid fa-trash-can text-lg text-rose-600"></i>
+                    </div>
+                    <div>
+                        <p class="font-black text-sm"><span x-text="selectedIds.length"></span> Murid Terpilih</p>
+                        <p class="text-xs font-medium opacity-80">Aksi ini tidak dapat dibatalkan. Hapus data dengan hati-hati.</p>
+                    </div>
+                </div>
+                <form action="{{ route('admin.students.bulkDestroy') }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus ' + selectedIds.length + ' data murid secara permanen?');">
+                    @csrf
+                    @method('DELETE')
+                    <template x-for="id in selectedIds" :key="id">
+                        <input type="hidden" name="ids[]" :value="id">
+                    </template>
+                    <button type="submit" class="w-full sm:w-auto bg-rose-600 hover:bg-rose-700 text-white px-6 py-2.5 rounded-xl font-bold transition shadow-lg shadow-rose-200/50 flex items-center justify-center whitespace-nowrap">
+                        <i class="fa-solid fa-triangle-exclamation mr-2"></i> Hapus Permanen
+                    </button>
+                </form>
+            </div>
+
             <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left">
                         <thead class="bg-slate-50 border-b border-gray-100">
                             <tr>
+                                <th class="px-6 py-4 w-12 text-center">
+                                    <input type="checkbox" x-model="selectAll" @change="toggleAll" class="w-4 h-4 text-indigo-600 bg-white border-gray-300 rounded focus:ring-indigo-500 focus:ring-2 cursor-pointer">
+                                </th>
                                 <th class="px-6 py-4 text-xs font-black text-gray-400 uppercase tracking-widest">Nama Murid</th>
                                 <th class="px-6 py-4 text-xs font-black text-gray-400 uppercase tracking-widest">NIS/NISN</th>
                                 <th class="px-6 py-4 text-xs font-black text-gray-400 uppercase tracking-widest">JK</th>
@@ -68,7 +110,10 @@
                         </thead>
                         <tbody class="divide-y divide-gray-50 text-sm">
                             @forelse($students as $student)
-                                <tr class="hover:bg-slate-50/50 transition duration-150">
+                                <tr class="hover:bg-slate-50/50 transition duration-150" :class="{'bg-indigo-50/30': selectedIds.includes('{{ $student->id }}')}">
+                                    <td class="px-6 py-4 text-center">
+                                        <input type="checkbox" value="{{ $student->id }}" x-model="selectedIds" @change="checkIfAllSelected" class="w-4 h-4 text-indigo-600 bg-white border-gray-300 rounded focus:ring-indigo-500 focus:ring-2 cursor-pointer">
+                                    </td>
                                     <td class="px-6 py-4">
                                         <div class="font-bold text-gray-800">{{ $student->name }}</div>
                                     </td>
@@ -99,7 +144,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="px-6 py-12 text-center">
+                                    <td colspan="6" class="px-6 py-12 text-center">
                                         <img src="https://illustrations.popsy.co/blue/abstract-art-6.svg" class="h-40 mx-auto mb-4">
                                         <p class="text-gray-400 font-medium tracking-tight">Belum ada data murid terpilih.</p>
                                     </td>
@@ -269,6 +314,26 @@
             document.getElementById('genderP').checked = true;
         }
     }
+</script>
+
+<script>
+    document.addEventListener('alpine:init', () => {
+        Alpine.data('studentTable', () => ({
+            selectedIds: [],
+            selectAll: false,
+            allIds: [{{ implode(',', $students->pluck('id')->toArray()) }}],
+            toggleAll() {
+                if (this.selectAll) {
+                    this.selectedIds = this.allIds.map(String);
+                } else {
+                    this.selectedIds = [];
+                }
+            },
+            checkIfAllSelected() {
+                this.selectAll = this.selectedIds.length === this.allIds.length && this.allIds.length > 0;
+            }
+        }));
+    });
 </script>
 
 <style>

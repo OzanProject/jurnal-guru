@@ -28,7 +28,7 @@ class ScheduleController extends Controller
     public function create()
     {
         // Ambil data untuk dropdown pilihan di form
-        $gurus = User::where('role', 'guru')->orderBy('name', 'asc')->get();
+        $gurus = User::where('role', \App\Enums\UserRole::GURU)->orderBy('name', 'asc')->get();
         $mapels = Subject::orderBy('name', 'asc')->get();
         $kelas = Classroom::orderBy('name', 'asc')->get();
         // Hanya ambil tahun ajaran yang sedang aktif
@@ -62,7 +62,7 @@ class ScheduleController extends Controller
         $jadwal = Schedule::findOrFail($id);
 
         // Kita butuh data master ini lagi untuk mengisi pilihan di Dropdown (Select)
-        $gurus = User::where('role', 'guru')->orderBy('name', 'asc')->get();
+        $gurus = User::where('role', \App\Enums\UserRole::GURU)->orderBy('name', 'asc')->get();
         $mapels = Subject::orderBy('name', 'asc')->get();
         $kelas = Classroom::orderBy('name', 'asc')->get();
         $tahunAjaranAktif = AcademicYear::where('is_active', true)->first();

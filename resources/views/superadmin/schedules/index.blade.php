@@ -1,5 +1,7 @@
 @extends('layouts.admin')
 
+@section('title', 'Jadwal Mengajar')
+
 @section('content')
   <div class="mb-6 flex flex-col sm:flex-row justify-between sm:items-center gap-4">
     <div>

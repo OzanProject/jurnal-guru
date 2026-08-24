@@ -17,7 +17,7 @@ class DashboardController extends Controller
         $hariIni = Carbon::now()->translatedFormat('l, d F Y');
 
         // 1. Ambil Statistik Cepat
-        $totalGuru = User::where('role', 'guru')->count();
+        $totalGuru = User::where('role', \App\Enums\UserRole::GURU)->count();
         $todayName = Carbon::now()->translatedFormat('l');
         $totalSchedulesToday = \App\Models\Schedule::where('day', $todayName)->count();
         $jurnalHariIni = Journal::where('date', Carbon::today()->toDateString())->count();
@@ -71,6 +71,12 @@ class DashboardController extends Controller
             ->sortByDesc('count')
             ->take(5);
 
+        // Pengumuman Aktif
+        $announcements = \App\Models\Announcement::where('is_active', true)
+            ->whereIn('target_role', ['all', 'kepsek'])
+            ->latest()
+            ->get();
+
         return view('kepsek.dashboard', compact(
             'hariIni', 
             'totalGuru', 
@@ -80,7 +86,8 @@ class DashboardController extends Controller
             'journalStatus',
             'days',
             'attendanceTrend',
-            'topTeachers'
+            'topTeachers',
+            'announcements'
         ));
     }
 }

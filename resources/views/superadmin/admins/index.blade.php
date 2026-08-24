@@ -1,5 +1,7 @@
 @extends('layouts.admin')
 
+@section('title', 'Manajemen Admin')
+
 @section('content')
   <div class="mb-6">
     <h1 class="text-2xl font-bold text-slate-800">Manajemen Administrator</h1>

@@ -8,10 +8,19 @@ use App\Models\Classroom;
 
 class ClassroomController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $classrooms = Classroom::orderBy('name', 'asc')->paginate(10);
-        return view('superadmin.classrooms.index', compact('classrooms'));
+        $per_page = $request->get('per_page', 10);
+        $search = $request->get('search');
+
+        $classrooms = Classroom::when($search, function($query) use ($search) {
+                return $query->where('name', 'like', "%{$search}%");
+            })
+            ->orderBy('name', 'asc')
+            ->paginate($per_page)
+            ->withQueryString();
+
+        return view('superadmin.classrooms.index', compact('classrooms', 'per_page', 'search'));
     }
 
     public function create()
@@ -58,5 +67,17 @@ class ClassroomController extends Controller
         $classroom->delete();
 
         return redirect()->route('admin.classrooms.index')->with('success', 'Ruang kelas berhasil dihapus!');
+    }
+
+    public function bulkDestroy(Request $request)
+    {
+        $request->validate([
+            'ids' => 'required|array',
+            'ids.*' => 'exists:classrooms,id'
+        ]);
+
+        Classroom::whereIn('id', $request->ids)->delete();
+
+        return back()->with('success', count($request->ids) . ' ruang kelas berhasil dihapus secara massal.');
     }
 }

@@ -12,7 +12,7 @@ class AdminManageController extends Controller
     public function index()
     {
         // Hanya mengambil user yang rolenya superadmin
-        $admins = User::where('role', 'superadmin')->get();
+        $admins = User::where('role', \App\Enums\UserRole::SUPER_ADMIN)->get();
         return view('superadmin.admins.index', compact('admins'));
     }
 
@@ -24,11 +24,11 @@ class AdminManageController extends Controller
             'password' => 'required|string|min:8',
         ]);
 
-        User::create([
+        User::forceCreate([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
-            'role' => 'superadmin', // Otomatis set sebagai admin
+            'role' => \App\Enums\UserRole::SUPER_ADMIN, // Otomatis set sebagai admin
         ]);
 
         return back()->with('success', 'Admin baru berhasil ditambahkan!');

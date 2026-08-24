@@ -1,5 +1,7 @@
 @extends('layouts.admin')
 
+@section('title', 'Edit Kepsek')
+
 @section('content')
   <div class="mb-6 flex items-center justify-between">
     <div>

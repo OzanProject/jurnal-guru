@@ -41,7 +41,7 @@ class JournalController extends Controller
             ->get();
 
         // Data pendukung laporan
-        $kepsek = User::where('role', 'kepsek')->first();
+        $kepsek = User::where('role', \App\Enums\UserRole::KEPSEK)->first();
         $classroom = Classroom::find($classroom_id);
         $settings = Setting::pluck('value', 'key');
         
@@ -81,6 +81,45 @@ class JournalController extends Controller
 
         return view('guru.journal.index', compact('jurnals', 'classrooms'));
     }
+
+    /**
+     * Mengambil data jurnal terakhir berdasarkan Mata Pelajaran (untuk fitur Auto-Fill/Salin Jurnal)
+     */
+    public function getLastJournalBySubject($subject_id)
+    {
+        $user_id = auth()->id();
+
+        $lastJournal = Journal::whereHas('schedule', function($q) use ($user_id, $subject_id) {
+                $q->where('user_id', $user_id)
+                  ->where('subject_id', $subject_id);
+            })
+            ->where('status', '!=', 'Draft') // Sebaiknya ambil yang sudah tersubmit
+            ->orderBy('created_at', 'desc')
+            ->first();
+
+        if ($lastJournal) {
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'theme' => $lastJournal->theme,
+                    'sub_theme' => $lastJournal->sub_theme,
+                    'meeting_number' => $lastJournal->meeting_number,
+                    'main_material' => $lastJournal->main_material,
+                    'learning_objectives' => $lastJournal->learning_objectives,
+                    'teaching_methods' => $lastJournal->teaching_methods,
+                    'teaching_models' => $lastJournal->teaching_models,
+                    'deep_learning_approach' => $lastJournal->deep_learning_approach,
+                    'learning_reflection' => $lastJournal->learning_reflection,
+                    'learning_activity' => $lastJournal->learning_activity,
+                    'learning_assessment' => $lastJournal->learning_assessment,
+                    'notes' => $lastJournal->notes,
+                ]
+            ]);
+        }
+
+        return response()->json(['success' => false, 'message' => 'Belum ada data jurnal sebelumnya.']);
+    }
+
     // 1. Fungsi untuk menampilkan form isi jurnal
     public function create($schedule_id)
     {
@@ -135,9 +174,14 @@ class JournalController extends Controller
             'theme'               => 'nullable|string|max:255',
             'sub_theme'           => 'nullable|string|max:255',
             'meeting_number'      => 'nullable|integer|min:1',
-            'main_material'       => 'required|string',
-            'learning_activity'   => 'nullable|string',
-            'learning_assessment' => 'nullable|string',
+            'main_material'          => 'required|string',
+            'learning_objectives'    => 'nullable|string',
+            'teaching_methods'       => 'nullable|string',
+            'teaching_models'        => 'nullable|string',
+            'deep_learning_approach' => 'nullable|string',
+            'learning_reflection'    => 'nullable|string',
+            'learning_activity'      => 'nullable|string',
+            'learning_assessment'    => 'nullable|string',
             'notes'               => 'nullable|string',
             'photo'               => 'required|image|mimes:jpeg,png,jpg,webp|max:2048',
             'location'            => 'nullable|string',
@@ -180,6 +224,11 @@ class JournalController extends Controller
             'sub_theme'           => $request->sub_theme,
             'meeting_number'      => $request->meeting_number,
             'main_material'       => $request->main_material,
+            'learning_objectives'    => $request->learning_objectives,
+            'teaching_methods'       => $request->teaching_methods,
+            'teaching_models'        => $request->teaching_models,
+            'deep_learning_approach' => $request->deep_learning_approach,
+            'learning_reflection'    => $request->learning_reflection,
             'learning_activity'   => $request->learning_activity,
             'learning_assessment' => $request->learning_assessment,
             'student_sick'        => $sickCount,
@@ -213,7 +262,7 @@ class JournalController extends Controller
                     ->count();
 
                 if ($totalAlpha >= 3) {
-                    $admins = \App\Models\User::where('role', 'superadmin')->get();
+                    $admins = \App\Models\User::where('role', \App\Enums\UserRole::SUPER_ADMIN)->get();
                     \Illuminate\Support\Facades\Notification::send($admins, new \App\Notifications\StudentAlphaAlert($student, $totalAlpha, $jadwal->classroom));
                 }
             }
@@ -261,9 +310,14 @@ class JournalController extends Controller
             'theme'               => 'nullable|string|max:255',
             'sub_theme'           => 'nullable|string|max:255',
             'meeting_number'      => 'nullable|integer|min:1',
-            'main_material'       => 'required|string',
-            'learning_activity'   => 'nullable|string',
-            'learning_assessment' => 'nullable|string',
+            'main_material'          => 'required|string',
+            'learning_objectives'    => 'nullable|string',
+            'teaching_methods'       => 'nullable|string',
+            'teaching_models'        => 'nullable|string',
+            'deep_learning_approach' => 'nullable|string',
+            'learning_reflection'    => 'nullable|string',
+            'learning_activity'      => 'nullable|string',
+            'learning_assessment'    => 'nullable|string',
             'notes'               => 'nullable|string',
             'photo'               => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
             'attendances'         => 'required|array'
@@ -299,6 +353,11 @@ class JournalController extends Controller
             'sub_theme'           => $request->sub_theme,
             'meeting_number'      => $request->meeting_number,
             'main_material'       => $request->main_material,
+            'learning_objectives'    => $request->learning_objectives,
+            'teaching_methods'       => $request->teaching_methods,
+            'teaching_models'        => $request->teaching_models,
+            'deep_learning_approach' => $request->deep_learning_approach,
+            'learning_reflection'    => $request->learning_reflection,
             'learning_activity'   => $request->learning_activity,
             'learning_assessment' => $request->learning_assessment,
             'student_sick'        => $sickCount,

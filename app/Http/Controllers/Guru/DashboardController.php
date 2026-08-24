@@ -39,12 +39,35 @@ class DashboardController extends Controller
                 ->count();
         }
 
-        // 3. Kirim data jadwal ke halaman view (tampilan)
+        // 4. Statistik Tambahan untuk Hero Section
+        $totalSchedules = Schedule::where('user_id', Auth::id())->count();
+        $totalJournalsMonth = \App\Models\Journal::whereHas('schedule', function($q) {
+                $q->where('user_id', Auth::id());
+            })
+            ->whereMonth('date', Carbon::now()->month)
+            ->whereYear('date', Carbon::now()->year)
+            ->count();
+            
+        $pendingJournals = $jadwalHariIni->filter(function($j) {
+            return $j->journals->count() === 0;
+        })->count();
+
+        // 5. Ambil Pengumuman Aktif
+        $announcements = \App\Models\Announcement::where('is_active', true)
+            ->whereIn('target_role', ['all', 'guru'])
+            ->latest()
+            ->get();
+
+        // 6. Kirim data jadwal ke halaman view (tampilan)
         return view('guru.dashboard', compact(
             'jadwalHariIni', 
             'hariIni',
             'months',
-            'activityCounts'
+            'activityCounts',
+            'totalSchedules',
+            'totalJournalsMonth',
+            'pendingJournals',
+            'announcements'
         ));
     }
 }

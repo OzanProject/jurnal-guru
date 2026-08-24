@@ -1,5 +1,7 @@
 @extends('layouts.admin')
 
+@section('title', 'Profil Saya')
+
 @section('content')
 <div class="max-w-4xl mx-auto">
     <div class="mb-8 flex items-center justify-between">

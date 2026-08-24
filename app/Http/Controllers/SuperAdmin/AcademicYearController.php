@@ -8,10 +8,20 @@ use Illuminate\Http\Request;
 
 class AcademicYearController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $years = AcademicYear::orderBy('name', 'desc')->get();
-        return view('superadmin.academic_years.index', compact('years'));
+        $per_page = $request->get('per_page', 10);
+        $search = $request->get('search');
+
+        $years = AcademicYear::when($search, function($query) use ($search) {
+                return $query->where('name', 'like', "%{$search}%")
+                             ->orWhere('semester', 'like', "%{$search}%");
+            })
+            ->orderBy('name', 'desc')
+            ->paginate($per_page)
+            ->withQueryString();
+
+        return view('superadmin.academic_years.index', compact('years', 'per_page', 'search'));
     }
 
     public function store(Request $request)
@@ -41,5 +51,17 @@ class AcademicYearController extends Controller
     {
         AcademicYear::findOrFail($id)->delete();
         return back()->with('success', 'Tahun Ajaran dihapus!');
+    }
+
+    public function bulkDestroy(Request $request)
+    {
+        $request->validate([
+            'ids' => 'required|array',
+            'ids.*' => 'exists:academic_years,id'
+        ]);
+
+        AcademicYear::whereIn('id', $request->ids)->delete();
+
+        return back()->with('success', count($request->ids) . ' tahun ajaran berhasil dihapus secara massal.');
     }
 }

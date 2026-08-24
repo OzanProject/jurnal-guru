@@ -2,65 +2,81 @@
 
 namespace App\Exports;
 
-use App\Models\Journal;
-use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\FromQuery;
+use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithStyles;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use Carbon\Carbon;
 
-class JournalExport implements FromCollection, WithHeadings, WithMapping
+class JournalExport implements FromQuery, WithHeadings, WithMapping, ShouldAutoSize, WithStyles
 {
-    protected $month;
-    protected $year;
+    use Exportable;
 
-    public function __construct($month = null, $year = null)
+    protected $query;
+
+    public function __construct($query)
     {
-        $this->month = $month;
-        $this->year = $year;
+        $this->query = $query;
     }
 
-    public function collection()
+    public function query()
     {
-        $query = Journal::with(['schedule.user', 'schedule.subject', 'schedule.classroom'])
-            ->where('status', 'Reviewed') // Hanya yang sudah diverifikasi
-            ->orderBy('date', 'desc');
-
-        if ($this->month) {
-            $query->whereMonth('date', $this->month);
-        }
-
-        if ($this->year) {
-            $query->whereYear('date', $this->year);
-        }
-
-        return $query->get();
+        return $this->query;
     }
 
-    // Mengatur Baris Judul Paling Atas di Excel
     public function headings(): array
     {
         return [
             'Tanggal',
-            'Nama Guru',
+            'Guru',
             'Mata Pelajaran',
             'Kelas',
-            'Materi / Topik',
+            'Jam',
+            'Pertemuan Ke',
+            'Materi Pokok',
+            'Tujuan Pembelajaran',
+            'Metode Pembelajaran',
+            'Model Pembelajaran',
+            'Pendekatan Deep Learning',
+            'Refleksi Pembelajaran',
             'Hadir',
-            'Absen (S/I/A)'
+            'Sakit',
+            'Izin',
+            'Alpha',
+            'Catatan/Kendala',
         ];
     }
 
-    // Mengatur Isi Data per Baris (Mapping)
     public function map($journal): array
     {
         return [
             Carbon::parse($journal->date)->translatedFormat('d F Y'),
-            $journal->schedule->user->name,
-            $journal->schedule->subject->name,
-            $journal->schedule->classroom->name,
-            $journal->topic,
-            $journal->student_present,
-            $journal->student_absent,
+            $journal->schedule->user->name ?? '-',
+            $journal->schedule->subject->name ?? '-',
+            $journal->schedule->classroom->name ?? '-',
+            $journal->schedule->start_time . ' - ' . $journal->schedule->end_time,
+            $journal->meeting_number,
+            $journal->main_material,
+            $journal->learning_objectives,
+            $journal->teaching_methods,
+            $journal->teaching_models,
+            $journal->deep_learning_approach,
+            $journal->learning_reflection,
+            $journal->student_present ?? 0,
+            $journal->student_sick ?? 0,
+            $journal->student_permit ?? 0,
+            $journal->student_alpha ?? 0,
+            $journal->notes ?? '-',
+        ];
+    }
+
+    public function styles(Worksheet $sheet)
+    {
+        return [
+            1    => ['font' => ['bold' => true, 'color' => ['argb' => 'FFFFFFFF']], 'fill' => ['fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID, 'startColor' => ['argb' => 'FF10B981']]],
         ];
     }
 }

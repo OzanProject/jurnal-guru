@@ -12,7 +12,7 @@ class KepsekManageController extends Controller
 {
     public function index()
     {
-        $kepseks = User::where('role', 'kepsek')->orderBy('name', 'asc')->get();
+        $kepseks = User::where('role', \App\Enums\UserRole::KEPSEK)->orderBy('name', 'asc')->get();
         return view('superadmin.kepsek.index', compact('kepseks'));
     }
 
@@ -34,7 +34,7 @@ class KepsekManageController extends Controller
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
-            'role' => 'kepsek',
+            'role' => \App\Enums\UserRole::KEPSEK,
         ];
 
         if ($request->hasFile('photo')) {
@@ -42,7 +42,7 @@ class KepsekManageController extends Controller
             $data['photo'] = 'storage/' . $path;
         }
 
-        User::create($data);
+        User::forceCreate($data);
 
         return redirect()->route('admin.kepsek-manage.index')->with('success', 'Akun Kepala Sekolah berhasil ditambahkan!');
     }

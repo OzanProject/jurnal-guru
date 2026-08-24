@@ -26,11 +26,11 @@ class RegisterController extends Controller
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
-        $user = User::create([
+        $user = User::forceCreate([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
-            'role' => 'guru',
+            'role' => \App\Enums\UserRole::GURU,
             'is_active' => false, // Default nonaktif, perlu verifikasi admin
         ]);
 

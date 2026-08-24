@@ -17,6 +17,7 @@ use App\Http\Controllers\Kepsek\ReportController as KepsekReport;
 // IMPORT CONTROLLER GURU
 use App\Http\Controllers\Guru\DashboardController as GuruDashboard;
 use App\Http\Controllers\Guru\JournalController as GuruJournal;
+use App\Http\Controllers\Guru\ScheduleController as GuruSchedule;
 
 // IMPORT CONTROLLER KEPSEK (Ini yang tadi menyebabkan error jika terlewat)
 use App\Http\Controllers\Kepsek\DashboardController as KepsekDashboard;
@@ -71,9 +72,15 @@ Route::prefix('guru')->name('guru.')->middleware(['auth', 'role:guru'])->group(f
     // Rute Ekspor PDF Jurnal
     Route::get('/journal/export/pdf', [GuruJournal::class, 'exportPdf'])->name('journal.export-pdf');
 
+    // Route untuk mengambil data jurnal terakhir berdasarkan mapel (AJAX)
+    Route::get('/journal/last-data/{subject_id}', [GuruJournal::class, 'getLastJournalBySubject'])->name('journal.last-data');
+
     // Rute Profil
     Route::get('/profile', [App\Http\Controllers\Guru\ProfileController::class, 'index'])->name('profile.index');
     Route::post('/profile', [App\Http\Controllers\Guru\ProfileController::class, 'update'])->name('profile.update');
+
+    // Rute Jadwal Mandiri Guru
+    Route::resource('schedules', GuruSchedule::class);
 
 });
 
@@ -108,6 +115,9 @@ Route::prefix('kepsek')->name('kepsek.')->middleware(['auth', 'role:kepsek'])->g
     Route::get('/profile', [App\Http\Controllers\Kepsek\ProfileController::class, 'index'])->name('profile.index');
     Route::post('/profile', [App\Http\Controllers\Kepsek\ProfileController::class, 'update'])->name('profile.update');
 
+    // Rute Analitik Kinerja Guru
+    Route::get('/performance', [App\Http\Controllers\Kepsek\PerformanceController::class, 'index'])->name('performance.index');
+
     // Rute Laporan (Export)
     Route::get('/export/excel', [KepsekReport::class, 'exportExcel'])->name('export.excel');
     Route::get('/export/pdf', [KepsekReport::class, 'exportPdf'])->name('export.pdf');
@@ -125,6 +135,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:superadmin'])-
 
     Route::get('/users/{id}/edit', [AdminUser::class, 'edit'])->name('users.edit'); // Update Form
     Route::put('/users/{id}/update', [AdminUser::class, 'update'])->name('users.update'); // Update Process
+    Route::delete('/users/bulk', [AdminUser::class, 'bulkDestroy'])->name('users.bulkDestroy'); // Bulk Delete
     Route::delete('/users/{id}/destroy', [AdminUser::class, 'destroy'])->name('users.destroy'); // Delete Process
     Route::post('/users/{id}/toggle-status', [AdminUser::class, 'toggleStatus'])->name('users.toggle'); // Aktivasi Akun
 
@@ -143,6 +154,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:superadmin'])-
     Route::post('/subjects/store', [AdminSubject::class, 'store'])->name('subjects.store');
     Route::get('/subjects/{id}/edit', [AdminSubject::class, 'edit'])->name('subjects.edit');
     Route::put('/subjects/{id}/update', [AdminSubject::class, 'update'])->name('subjects.update');
+    Route::delete('/subjects/bulk', [AdminSubject::class, 'bulkDestroy'])->name('subjects.bulkDestroy');
     Route::delete('/subjects/{id}/destroy', [AdminSubject::class, 'destroy'])->name('subjects.destroy');
 
     // Rute CRUD Ruang Kelas
@@ -151,14 +163,22 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:superadmin'])-
     Route::post('/classrooms/store', [AdminClassroom::class, 'store'])->name('classrooms.store');
     Route::get('/classrooms/{id}/edit', [AdminClassroom::class, 'edit'])->name('classrooms.edit');
     Route::put('/classrooms/{id}/update', [AdminClassroom::class, 'update'])->name('classrooms.update');
+    Route::delete('/classrooms/bulk', [AdminClassroom::class, 'bulkDestroy'])->name('classrooms.bulkDestroy');
     Route::delete('/classrooms/{id}/destroy', [AdminClassroom::class, 'destroy'])->name('classrooms.destroy');
 
     // Rute CRUD Tingkatan (Levels)
+    Route::delete('/levels/bulk', [AdminLevel::class, 'bulkDestroy'])->name('levels.bulkDestroy');
     Route::resource('levels', AdminLevel::class);
 
     // Rute CRUD Tahun Ajaran
-    Route::resource('academic-years', AdminAcademic::class);
-    Route::patch('/academic-years/{id}/activate', [AdminAcademic::class, 'activate'])->name('academic-years.activate');
+    Route::delete('academic-years/bulk', [AdminAcademic::class, 'bulkDestroy'])->name('academic-years.bulkDestroy');
+    Route::patch('academic-years/{academic_year}/activate', [AdminAcademic::class, 'activate'])->name('academic-years.activate');
+    Route::resource('academic-years', AdminAcademic::class)->except(['show', 'create', 'edit', 'update']);
+
+    // Reports
+    Route::get('reports', [\App\Http\Controllers\SuperAdmin\ReportController::class, 'index'])->name('reports.index');
+    Route::get('reports/export/pdf', [\App\Http\Controllers\SuperAdmin\ReportController::class, 'exportPdf'])->name('reports.pdf');
+    Route::get('reports/export/excel', [\App\Http\Controllers\SuperAdmin\ReportController::class, 'exportExcel'])->name('reports.excel');
 
     Route::resource('admins', AdminManageController::class);
     Route::resource('kepsek-manage', App\Http\Controllers\SuperAdmin\KepsekManageController::class);
@@ -168,11 +188,16 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:superadmin'])-
     Route::put('/notifications/{id}/read', [App\Http\Controllers\SuperAdmin\NotificationController::class, 'markAsRead'])->name('notifications.read');
     Route::put('/notifications/read-all', [App\Http\Controllers\SuperAdmin\NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
 
+    // Pengumuman & Log
+    Route::resource('announcements', \App\Http\Controllers\SuperAdmin\AnnouncementController::class)->except(['show']);
+    Route::get('activity-logs', [\App\Http\Controllers\SuperAdmin\ActivityLogController::class, 'index'])->name('activity-logs.index');
+
     // Rute Manajemen Murid (Dipindahkan dari Kepsek)
     Route::get('/students/template/{classroom_id?}', [App\Http\Controllers\SuperAdmin\StudentController::class, 'downloadTemplate'])->name('students.template');
     Route::get('/students', [App\Http\Controllers\SuperAdmin\StudentController::class, 'index'])->name('students.index');
     Route::post('/students', [App\Http\Controllers\SuperAdmin\StudentController::class, 'store'])->name('students.store');
     Route::put('/students/{id}', [App\Http\Controllers\SuperAdmin\StudentController::class, 'update'])->name('students.update');
+    Route::delete('/students/bulk', [App\Http\Controllers\SuperAdmin\StudentController::class, 'bulkDestroy'])->name('students.bulkDestroy');
     Route::delete('/students/{id}', [App\Http\Controllers\SuperAdmin\StudentController::class, 'destroy'])->name('students.destroy');
     Route::post('/students/import', [App\Http\Controllers\SuperAdmin\StudentController::class, 'import'])->name('students.import');
 

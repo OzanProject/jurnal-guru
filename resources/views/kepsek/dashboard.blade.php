@@ -3,6 +3,24 @@
 @section('title', 'Monitoring Jurnal')
 
 @section('content')
+
+    @if($announcements && $announcements->count() > 0)
+    <div class="mb-8 space-y-4">
+        @foreach($announcements as $announcement)
+        <div class="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 p-5 rounded-2xl shadow-sm relative overflow-hidden">
+            <div class="absolute right-0 top-0 text-amber-500/20 text-6xl -mt-2 -mr-2"><i class="fa-solid fa-bullhorn"></i></div>
+            <div class="relative z-10">
+            <h4 class="font-black text-amber-800 text-lg mb-1 flex items-center">
+                <i class="fa-solid fa-bell text-amber-600 mr-2 animate-bounce"></i> {{ $announcement->title }}
+            </h4>
+            <div class="text-amber-700 text-sm whitespace-pre-wrap">{{ $announcement->content }}</div>
+            <p class="text-xs text-amber-600/70 mt-3 font-bold uppercase tracking-widest">{{ $announcement->created_at->diffForHumans() }} • PENGUMUMAN ADMIN</p>
+            </div>
+        </div>
+        @endforeach
+    </div>
+    @endif
+
     <div class="mb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div>
             <h1 class="text-2xl font-bold text-gray-800">Dashboard Monitoring</h1>
